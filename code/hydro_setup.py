@@ -28,6 +28,7 @@ class hydro_sim():
         """
         density_power_exp=1.5
         q_out = 1.
+        self.bh_mass = bh_mass[0]
 
         central_bh = bh_bodies[0]
         infalling_bh = bh_bodies[1]
@@ -88,8 +89,8 @@ class hydro_sim():
         self.hydro = hydro(
             nbody_system.nbody_to_si(self.disk.mass.sum(), radius_max), number_of_workers=4,
         )#redirection="none")
-
-        self.hydro.parameters.epsilon_squared = (0.5 | units.au) ** 2
+        self.epsilon_squared = (0.5 | units.au) ** 2
+        self.hydro.parameters.epsilon_squared = self.epsilon_squared
 
         self.hydro.gas_particles.add_particles(self.disk)
         self.hydro.gas_particles.new_channel_to(self.disk)
@@ -143,11 +144,34 @@ class hydro_sim():
         
         mask = self.disk.mass>jeans_mass
         
-        stars_forming = self.disk[mask]
+        stars_forming = self.disk[mask].copy()
+        print("closest to star formation was:",np.max(self.disk.mass/jeans_mass))
         self.disk.remove_particles(stars_forming)
         if len(stars_forming)>0:
             print(len(stars_forming)," Stars formed this thousand years!")
+        
         return stars_forming
+
+    def check_toomre_stability(self,skip_creating_stars):
+        adiabatic_index = 1.5
+        sound_speed = (adiabatic_index*self.disk.pressure/self.disk.density).sqrt()#|units.m/units.s
+        surface_density = self.disk.rho*2*self.disk.h_smooth
+        radius = (self.disk.x**2+self.disk.y**2+self.disk.z**2).sqrt()
+        keplerian_frequency = ((constants.G*self.bh_mass)/radius**3).sqrt()
+        toomre_stability = sound_speed*keplerian_frequency/(constants.pi*constants.G*surface_density)
+        mask = toomre_stability<1
+        stars_forming = self.disk[mask].copy()
+
+        print("Lowest toomre parameter was:",np.min(toomre_stability))
+        self.disk.remove_particles(stars_forming)
+        if not skip_creating_stars:
+            
+            if len(stars_forming)>0:
+                print(len(stars_forming)," Stars formed this thousand years!")
+
+        return stars_forming
+        
+
 
     def sink_particles(self,bodies):
         for i in range(len(bodies)):

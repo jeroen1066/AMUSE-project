@@ -42,6 +42,7 @@ class simulation:
         self.grav.setup_grav_simulation()
 
         self.update_particles_to_disks = self.grav.gravity.particles.new_channel_to(self.hydro.hydro.dm_particles)
+        self.update_bodies_to_disks = self.grav.bodies.new_channel_to(self.hydro.hydro.dm_particles)
 
         return
 
@@ -53,6 +54,7 @@ class simulation:
         treshold= 100
         filename = "disk_overview"
         index = 0
+        firstrun = True
 
         while t < t_end:
             t+= timestep
@@ -61,16 +63,19 @@ class simulation:
             self.hydro.propagate_hydro(timestep)
             self.grav.propagate_grav_simulation_single_step(timestep)
             self.update_particles_to_disks.copy()
-            new_stars = self.hydro.check_jeans_mass()
-            #if len(new_stars)>0:
-            #    print("new stars were born this timestep!")
-            #    self.grav.bodies.add_particles(new_stars)
-            #    self.update_particles_to_disks.copy()
+            #new_stars = self.hydro.check_jeans_mass()
+            new_stars = self.hydro.check_toomre_stability(firstrun)
+            if len(new_stars)>0 and not firstrun:
+                print("new stars were born this timestep!")
+                self.grav.bodies.add_particles(new_stars)
+                self.update_bodies_to_disks.copy()
+                self.grav.channel_to_gravity.copy()
 
             
             self.hydro.plot_disks(filename,index,self.grav.bodies)
             index += 1
             print(t.value_in(units.day))
+            firstrun = False
 
         self.grav.gravity.stop()
         self.hydro.hydro.stop()
@@ -92,5 +97,5 @@ if __name__ == "__main__":
     inner_gaps = [5|units.au,1|units.au]
     outer_radii = [100|units.au,50|units.au]
 
-    sim.initial_setup(r_a,r_p,masses_bh,masses_disks,inner_gaps,outer_radii,20000)
+    sim.initial_setup(r_a,r_p,masses_bh,masses_disks,inner_gaps,outer_radii,30000)
     sim.propagate_simulation(0.5|units.yr,1|units.day)
