@@ -87,7 +87,42 @@ class hydro_sim():
         bh = Particles()
         return disk
 
+    def create_single_disk(self, disk_mass, disk_inner_radius, disk_outer_radius, bh_mass, n_particles, bh_bodies):
+        """
+        Creates a hydrodynamics disk around the specified location. Stores it as a property of the disk.
 
+        Args:
+            disk_location: center of the disk 
+            disk_velocity: initial velocity of the disk
+            disk_mass: total mass in the disk
+            disk_inner_radius: gap between the center and the start of the disk
+            disk_outer_radius: furthest radial extent of the disk 
+        """
+        density_power_exp=1.5
+        q_out = 1.
+        self.bh_mass = bh_mass
+
+        central_bh = bh_bodies
+
+
+        converter1 = nbody_system.nbody_to_si(bh_mass, disk_inner_radius)
+        disk = ProtoPlanetaryDisk(
+            n_particles,
+            convert_nbody=converter1,
+            densitypower=density_power_exp,
+            radius_min=1,
+            radius_max=disk_outer_radius /disk_inner_radius,
+            q_out=q_out,
+            discfraction=disk_mass / bh_mass,
+        ).result
+        
+
+        disk.position 
+        disk.velocity
+        
+        self.disk = disk
+
+        return disk
 
     def setup_hydro_simulation(self,hydro,particles:List[Particles]):
         """
@@ -271,8 +306,8 @@ class hydro_sim():
         cbar = fig.colorbar(plot)
         cbar.set_label("Toomre parameter [-]")
 
-        ax.set_ylim([-150,150])
-        ax.set_xlim([-150,150])
+        ax.set_ylim([-250,250])
+        ax.set_xlim([-250,250])
 
         ax.set_xlabel("X (au)")
         ax.set_ylabel("Y (au)")
