@@ -164,11 +164,11 @@ class hydro_sim():
         
         return stars_forming
 
-    def check_toomre_stability(self,skip_creating_stars):
+    def check_toomre_stability(self,skip_creating_stars,bh_loc):
         adiabatic_index = 1.5
         sound_speed = (adiabatic_index*self.disk.pressure/self.disk.density).sqrt()#|units.m/units.s
         surface_density = self.disk.rho*2*self.disk.h_smooth
-        radius = (self.disk.x**2+self.disk.y**2+self.disk.z**2).sqrt()
+        radius = ((self.disk.x-bh_loc[0])**2+(self.disk.y-bh_loc[1])**2+(self.disk.z-bh_loc[2])**2).sqrt()
         keplerian_frequency = ((constants.G*self.bh_mass)/radius**3).sqrt()
         toomre_stability = sound_speed*keplerian_frequency/(constants.pi*constants.G*surface_density)
         mask = toomre_stability<1
@@ -255,10 +255,13 @@ class hydro_sim():
         x_dm = dm_particles.x.value_in(units.au)
         y_dm = dm_particles.y.value_in(units.au)
 
+        bh = particles[np.argmax(particles.mass)]
+        bh_loc = bh.position
+
         adiabatic_index = 1.5
         sound_speed = (adiabatic_index*self.disk.pressure/self.disk.density).sqrt()#|units.m/units.s
         surface_density = self.disk.rho*2*self.disk.h_smooth
-        radius = (self.disk.x**2+self.disk.y**2+self.disk.z**2).sqrt()
+        radius = ((self.disk.x-bh_loc[0])**2+(self.disk.y-bh_loc[1])**2+(self.disk.z-bh_loc[2])**2).sqrt()
         keplerian_frequency = ((constants.G*self.bh_mass)/radius**3).sqrt()
         toomre = sound_speed*keplerian_frequency/(constants.pi*constants.G*surface_density)
 

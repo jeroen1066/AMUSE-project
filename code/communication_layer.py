@@ -18,7 +18,7 @@ class simulation:
         self.grav = grav(center_bh_mass)
         pass
 
-    def initial_setup(self,apoapsis,periapsis,masses_bh,masses_disks,inner_gaps,outer_radii,particles_per_disk):
+    def initial_setup(self,apoapsis,periapsis,masses_bh,masses_disks,inner_gaps,outer_radii,particles_per_disk,inclination=0):
         """
         This creates the black holes and disks around them from the gravity and hydro codes.
 
@@ -33,7 +33,7 @@ class simulation:
 
         self.grav.create_black_hole(apoapsis,periapsis,masses_bh[1])
         
-        self.hydro.create_disk(masses_disks,inner_gaps,outer_radii,masses_bh,particles_per_disk,self.grav.bodies)
+        self.hydro.create_disk(masses_disks,inner_gaps,outer_radii,masses_bh,particles_per_disk,self.grav.bodies,inclination=inclination)
         
 
         particles = self.grav.bodies
@@ -97,5 +97,5 @@ if __name__ == "__main__":
     inner_gaps = [5|units.au,1|units.au]
     outer_radii = [100|units.au,50|units.au]
 
-    sim.initial_setup(r_a,r_p,masses_bh,masses_disks,inner_gaps,outer_radii,30000)
+    sim.initial_setup(r_a,r_p,masses_bh,masses_disks,inner_gaps,outer_radii,30000,np.pi)
     sim.propagate_simulation(2|units.yr,1|units.day)
