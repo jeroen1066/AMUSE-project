@@ -18,7 +18,7 @@ class simulation:
         self.grav = grav(center_bh_mass)
         pass
 
-    def initial_setup(self,apoapsis,periapsis,masses_bh,masses_disks,inner_gaps,outer_radii,particles_per_disk):
+    def initial_setup(self,apoapsis,periapsis,masses_bh,masses_disks,inner_gaps,outer_radii,particles_per_disk,inclination=0):
         """
         This creates the black holes and disks around them from the gravity and hydro codes.
 
@@ -33,7 +33,7 @@ class simulation:
 
         self.grav.create_black_hole(apoapsis,periapsis,masses_bh[1])
         
-        self.hydro.create_disk(masses_disks,inner_gaps,outer_radii,masses_bh,particles_per_disk,self.grav.bodies)
+        self.hydro.create_disk(masses_disks,inner_gaps,outer_radii,masses_bh,particles_per_disk,self.grav.bodies,inclination=inclination)
         
 
         particles = self.grav.bodies
@@ -45,6 +45,34 @@ class simulation:
         self.update_bodies_to_disks = self.grav.bodies.new_channel_to(self.hydro.hydro.dm_particles)
 
         return
+
+    def initial_setup_isolated(self,mass_bh,mass_disks,inner_gap,outer_radius,particles):
+            """
+            This creates the black holes and disks around them from the gravity and hydro codes.
+    
+            Args:
+                location_bh: location of the second black hole. The first black hole is always generated at the origin.
+                vel_bh: the initial velocity of the second black hole. The first black hole is always at rest.
+                masses_bh: tuple of the masses of the black holes
+                masses_disks: tuple of the masses of the two disks
+                inner_gaps: tuple of the gap before the inner disks starts
+                outer_radii: tuple of the outer radii of the disks
+            """
+    
+            self.grav.create_single_black_hole()
+            
+            self.hydro.create_single_disk(mass_disks,inner_gap,outer_radius,mass_bh,particles,self.grav.bodies)
+            
+    
+            particles = self.grav.bodies
+    
+            self.hydro.setup_hydro_simulation(Gadget2,particles)
+            self.grav.setup_grav_simulation()
+    
+            self.update_particles_to_disks = self.grav.gravity.particles.new_channel_to(self.hydro.hydro.dm_particles)
+            self.update_bodies_to_disks = self.grav.bodies.new_channel_to(self.hydro.hydro.dm_particles)
+    
+            return
 
     def propagate_simulation(self,t_end,timestep):
         """
@@ -64,7 +92,9 @@ class simulation:
             self.grav.propagate_grav_simulation_single_step(timestep)
             self.update_particles_to_disks.copy()
             #new_stars = self.hydro.check_jeans_mass()
-            new_stars = self.hydro.check_toomre_stability(firstrun)
+            bh = self.grav.bodies[np.argmax(self.grav.bodies.mass)]
+            bh_loc = bh.position
+            new_stars = self.hydro.check_toomre_stability(firstrun,bh_loc)
             if len(new_stars)>0 and not firstrun:
                 print("new stars were born this timestep!")
                 self.grav.bodies.add_particles(new_stars)
@@ -72,7 +102,7 @@ class simulation:
                 self.grav.channel_to_gravity.copy()
 
             
-            self.hydro.plot_disks(filename,index,self.grav.bodies)
+            self.hydro.plot_disks_toomre(filename,index,self.grav.bodies)
             index += 1
             print(t.value_in(units.day))
             firstrun = False
@@ -94,8 +124,8 @@ if __name__ == "__main__":
 
     masses_bh = np.array([10**6|units.MSun,10**5|units.MSun])
     masses_disks= masses_bh*0.0001
-    inner_gaps = [5|units.au,1|units.au]
-    outer_radii = [100|units.au,50|units.au]
+    inner_gaps = [8|units.au,2|units.au]
+    outer_radii = [200|units.au,50|units.au]
 
-    sim.initial_setup(r_a,r_p,masses_bh,masses_disks,inner_gaps,outer_radii,30000)
-    sim.propagate_simulation(0.5|units.yr,1|units.day)
+    sim.initial_setup(r_a,r_p,masses_bh,masses_disks,inner_gaps,outer_radii,30000,np.pi)
+    sim.propagate_simulation(2|units.yr,1|units.day)
