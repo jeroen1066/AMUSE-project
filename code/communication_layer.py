@@ -46,23 +46,21 @@ class simulation:
 
         return
 
-    def initial_setup_isolated(self,mass_bh,mass_disks,inner_gap,outer_radius,particles):
+    def initial_setup_solo(self, mass_bh, mass_disk, inner_radius, outer_radius, n_particles):
             """
-            This creates the black holes and disks around them from the gravity and hydro codes.
+            This function creates just a single black hole with its disk and propagates them in time.
     
             Args:
-                location_bh: location of the second black hole. The first black hole is always generated at the origin.
-                vel_bh: the initial velocity of the second black hole. The first black hole is always at rest.
-                masses_bh: tuple of the masses of the black holes
-                masses_disks: tuple of the masses of the two disks
-                inner_gaps: tuple of the gap before the inner disks starts
-                outer_radii: tuple of the outer radii of the disks
+                mass_bh: mass of the simulated black hole.
+                mass_disk: mass of the accretion disk around the black hole
+                inner_radius: radius from which the accretion disk starts
+                outer_radius: outer radius of the disk
+                n_particles: number of gas particles in the disk
             """
     
-            self.grav.create_single_black_hole()
+            self.grav.create_single_black_hole(mass_bh)
             
-            self.hydro.create_single_disk(mass_disks,inner_gap,outer_radius,mass_bh,particles,self.grav.bodies)
-            
+            self.hydro.create_single_disk(mass_disk, inner_radius, outer_radius, mass_bh, n_particles, self.grav.bodies)
     
             particles = self.grav.bodies
     
@@ -74,7 +72,7 @@ class simulation:
     
             return
 
-    def propagate_simulation(self,t_end,timestep):
+    def propagate_simulation(self, t_end, timestep):
         """
         iterate the simulations.
         """
@@ -118,6 +116,18 @@ if __name__ == "__main__":
     Use this to test whether everything is working properly and test your code independently of the rest.
     """
 
+    # this is code for simulating the solo black hole
+    sim = simulation(10**6|units.MSun)
+
+    mass_bh = 10**6|units.Msun
+    disk_mass = mass*0.0001
+    disk_inner = 5|units.au
+    disk_outer = 100|units.au
+    
+    sim.initial_setup_solo(mass_bh, disk_mass, disk_inner, disk_outer, 30000)
+    sim.propagate_simulation(0.5|units.yr, 1|units.day)
+
+    # this is code for simulating the encounter
     sim = simulation(10**6|units.MSun)
     r_p = 10|units.au
     r_a = 10|units.pc
