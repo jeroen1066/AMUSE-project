@@ -52,6 +52,20 @@ class grav():
         r_s = 2 * constants.G * self.bodies.mass / constants.c**2
         self.bodies.radius = r_s
 
+    def create_single_black_hole(self, mass):
+        """
+        This function only creates a single stationary black hole, initialised by its mass.
+        """
+        self.bodies = Particles(1)
+
+        self.bodies.mass = [self.Mass_central_bh]
+        self.bodies.position = [[0.0, 0.0, 0.0]] | units.au
+        self.bodies.velocity = [[0.0, 0.0, 0.0]] | (units.km / units.s)
+
+        self.bodies.name = ["Central black hole"]
+        r_s = 2 * constants.G * self.bodies.mass / constants.c**2
+        self.bodies.radius = r_s
+
 
     def setup_grav_simulation(self):
         # largely taken from book section 4.2.3.3
