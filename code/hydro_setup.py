@@ -15,7 +15,7 @@ class hydro_sim():
     def __init__(self):
         pass
 
-    def create_disk(self, disk_mass, disk_inner_radius, disk_outer_radius, bh_mass, n_particles, bh_bodies):
+    def create_disk(self, disk_mass, disk_inner_radius, disk_outer_radius, bh_mass, n_particles, bh_bodies,inclination=0):
         """
         Creates a hydrodynamics disk around the specified location. Stores it as a property of the disk.
 
@@ -60,6 +60,18 @@ class hydro_sim():
             q_out=q_out,
             discfraction=disk_mass[1] / bh_mass[1],
         ).result
+
+        x = disk_2.x.copy()
+        z = disk_2.z.copy()
+
+        vx = disk_2.vx.copy()
+        vz = disk_2.vz.copy()
+
+        disk_2.x = np.cos(inclination)*x-np.sin(inclination)*z
+        disk_2.z = np.sin(inclination)*x+np.cos(inclination)*z
+
+        disk_2.vx = np.cos(inclination)*vx-np.sin(inclination)*vz
+        disk_2.vz = np.sin(inclination)*vx+np.cos(inclination)*vz
 
         disk_2.position += infalling_loc
         disk_2.velocity += infalling_vel
@@ -163,6 +175,7 @@ class hydro_sim():
         stars_forming = self.disk[mask].copy()
 
         print("Lowest toomre parameter was:",np.min(toomre_stability))
+        print("Highest toomre parameter was:",np.max(toomre_stability))
         self.disk.remove_particles(stars_forming)
         if not skip_creating_stars:
             
@@ -233,6 +246,38 @@ class hydro_sim():
         plt.close()
 
 
+    def plot_disks_toomre(self,filename,index,bodies):
+        # Get gas particle properties
+        particles = self.disk
+        x = particles.x.value_in(units.au)
+        y = particles.y.value_in(units.au)
+        dm_particles = bodies
+        x_dm = dm_particles.x.value_in(units.au)
+        y_dm = dm_particles.y.value_in(units.au)
+
+        adiabatic_index = 1.5
+        sound_speed = (adiabatic_index*self.disk.pressure/self.disk.density).sqrt()#|units.m/units.s
+        surface_density = self.disk.rho*2*self.disk.h_smooth
+        radius = (self.disk.x**2+self.disk.y**2+self.disk.z**2).sqrt()
+        keplerian_frequency = ((constants.G*self.bh_mass)/radius**3).sqrt()
+        toomre = sound_speed*keplerian_frequency/(constants.pi*constants.G*surface_density)
+
+        fig,ax = plt.subplots()
+        plot = ax.scatter(x, y, s=1, c=np.log10(toomre),cmap= "viridis",vmin=0,vmax=6)
+        ax.scatter(x_dm, y_dm,color="r")
+        cbar = fig.colorbar(plot)
+        cbar.set_label("Toomre parameter [-]")
+
+        ax.set_ylim([-150,150])
+        ax.set_xlim([-150,150])
+
+        ax.set_xlabel("X (au)")
+        ax.set_ylabel("Y (au)")
+
+        fig.suptitle("Toomre profile")
+        name = filename + str(index).zfill(4) + ".jpg"
+        fig.savefig(name)
+        plt.close()
 
 if __name__ == "__main__":
     """

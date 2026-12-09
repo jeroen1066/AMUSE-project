@@ -72,7 +72,7 @@ class simulation:
                 self.grav.channel_to_gravity.copy()
 
             
-            self.hydro.plot_disks(filename,index,self.grav.bodies)
+            self.hydro.plot_disks_toomre(filename,index,self.grav.bodies)
             index += 1
             print(t.value_in(units.day))
             firstrun = False
@@ -98,4 +98,4 @@ if __name__ == "__main__":
     outer_radii = [100|units.au,50|units.au]
 
     sim.initial_setup(r_a,r_p,masses_bh,masses_disks,inner_gaps,outer_radii,30000)
-    sim.propagate_simulation(0.5|units.yr,1|units.day)
+    sim.propagate_simulation(2|units.yr,1|units.day)
