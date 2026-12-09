@@ -120,7 +120,7 @@ if __name__ == "__main__":
     sim = simulation(10**6|units.MSun)
 
     mass_bh = 10**6|units.Msun
-    disk_mass = mass*0.0001
+    disk_mass = mass_bh*0.0001
     disk_inner = 5|units.au
     disk_outer = 100|units.au
     
