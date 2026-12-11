@@ -280,8 +280,7 @@ class hydro_sim():
         fig.savefig(name)
         plt.close()
 
-
-    def plot_disks_toomre(self,filename,index,bodies):
+    def plot_disks_toomre_day0(self,filename,index,bodies,time):
         # Get gas particle properties
         particles = self.disk
         x = particles.x.value_in(units.au)
@@ -290,7 +289,36 @@ class hydro_sim():
         x_dm = dm_particles.x.value_in(units.au)
         y_dm = dm_particles.y.value_in(units.au)
 
-        bh = particles[np.argmax(particles.mass)]
+        toomre = np.ones(len(particles))
+
+        fig,ax = plt.subplots()
+        plot = ax.scatter(x, y, s=1, c=np.log10(toomre),cmap= "viridis",vmin=-2,vmax=6)
+        ax.scatter(x_dm, y_dm,color="r")
+        cbar = fig.colorbar(plot)
+        cbar.set_label(r"$\log_{10}(\mathrm{Toomre} \: Q)$")
+
+        ax.set_ylim([-250,250])
+        ax.set_xlim([-250,250])
+
+        ax.set_xlabel("X (au)")
+        ax.set_ylabel("Y (au)")
+
+        fig.suptitle(f"t = {time.value_in(units.day):.2f} days")
+        name = filename + str(index).zfill(4) + ".jpg"
+        fig.savefig(name)
+        plt.close()
+
+
+    def plot_disks_toomre(self,filename,index,bodies,time):
+        # Get gas particle properties
+        particles = self.disk
+        x = particles.x.value_in(units.au)
+        y = particles.y.value_in(units.au)
+        dm_particles = bodies
+        x_dm = dm_particles.x.value_in(units.au)
+        y_dm = dm_particles.y.value_in(units.au)
+
+        bh = bodies[0]
         bh_loc = bh.position
 
         adiabatic_index = 1.5
@@ -301,10 +329,10 @@ class hydro_sim():
         toomre = sound_speed*keplerian_frequency/(constants.pi*constants.G*surface_density)
 
         fig,ax = plt.subplots()
-        plot = ax.scatter(x, y, s=1, c=np.log10(toomre),cmap= "viridis",vmin=0,vmax=6)
+        plot = ax.scatter(x, y, s=1, c=np.log10(toomre),cmap= "viridis",vmin=-2,vmax=6)
         ax.scatter(x_dm, y_dm,color="r")
         cbar = fig.colorbar(plot)
-        cbar.set_label("Toomre parameter [-]")
+        cbar.set_label(r"$\log_{10}(\mathrm{Toomre} \: Q)$")
 
         ax.set_ylim([-250,250])
         ax.set_xlim([-250,250])
@@ -312,7 +340,7 @@ class hydro_sim():
         ax.set_xlabel("X (au)")
         ax.set_ylabel("Y (au)")
 
-        fig.suptitle("Toomre profile")
+        fig.suptitle(f"t = {time.value_in(units.day):.2f} days")
         name = filename + str(index).zfill(4) + ".jpg"
         fig.savefig(name)
         plt.close()

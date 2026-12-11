@@ -82,6 +82,10 @@ class simulation:
         index = 0
         firstrun = True
 
+        # if you do not want to plot day0 with manual colour then comment these two lines below out:
+        self.hydro.plot_disks_toomre_day0(filename, index, self.grav.bodies, t)
+        index += 1
+
         while t < t_end:
             t+= timestep
             #self.hydro.propagate_hydro(1|units.s)
@@ -100,7 +104,7 @@ class simulation:
                 self.grav.channel_to_gravity.copy()
 
             
-            self.hydro.plot_disks_toomre(filename,index,self.grav.bodies)
+            self.hydro.plot_disks_toomre(filename,index,self.grav.bodies,t)
             index += 1
             print(t.value_in(units.day))
             firstrun = False
@@ -125,7 +129,7 @@ if __name__ == "__main__":
     disk_outer = 100|units.au
     
     sim.initial_setup_solo(mass_bh, disk_mass, disk_inner, disk_outer, 30000)
-    sim.propagate_simulation(0.5|units.yr, 1|units.day)
+    sim.propagate_simulation(0.1|units.yr, 1|units.day)
 
     # this is code for simulating the encounter
     sim = simulation(10**6|units.MSun)
