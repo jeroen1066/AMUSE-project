@@ -77,23 +77,20 @@ class simulation:
         iterate the simulations.
         """
         t = 0 |units.yr
-        treshold= 100
-        filename = "disk_overview"
+        filename_toomre = "disk_overview_toomre"
+        filename_density = "disk_overview_density"
         index = 0
         firstrun = True
 
         # if you do not want to plot day0 with manual colour then comment these two lines below out:
-        self.hydro.plot_disks_toomre_day0(filename, index, self.grav.bodies, t)
+        self.hydro.plot_disks_toomre_day0(filename_toomre, index, self.grav.bodies, t)
         index += 1
 
         while t < t_end:
             t+= timestep
-            #self.hydro.propagate_hydro(1|units.s)
-            #self.hydro.plot_disks(filename,index,self.grav.bodies)
             self.hydro.propagate_hydro(timestep)
             self.grav.propagate_grav_simulation_single_step(timestep)
             self.update_particles_to_disks.copy()
-            #new_stars = self.hydro.check_jeans_mass()
             bh = self.grav.bodies[np.argmax(self.grav.bodies.mass)]
             bh_loc = bh.position
             new_stars = self.hydro.check_toomre_stability(firstrun,bh_loc)
@@ -102,12 +99,22 @@ class simulation:
                 self.grav.bodies.add_particles(new_stars)
                 self.update_bodies_to_disks.copy()
                 self.grav.channel_to_gravity.copy()
+            self.hydro.sink_particles(self.grav.bodies)
+            self.grav.channel_to_gravity.copy()
 
             
-            self.hydro.plot_disks_toomre(filename,index,self.grav.bodies,t)
+            self.hydro.plot_disks_toomre(filename_toomre,index,self.grav.bodies,t)
+            self.hydro.plot_disks(filename_density,index,self.grav.bodies,time=t)
             index += 1
-            print(t.value_in(units.day))
+            print(round(t.value_in(units.day))," day")
+            if firstrun:
+                initial_disk_mass = (self.hydro.disk.mass).sum()
+                print("Initial mass: ",initial_disk_mass)
             firstrun = False
+        final_disk_mass = (self.hydro.disk.mass).sum()
+        print("Initial disk mass:         ",initial_disk_mass)
+        print("Final disk mass:           ", final_disk_mass)
+        print("star formation efficiency: ", (initial_disk_mass-final_disk_mass)/final_disk_mass)
 
         self.grav.gravity.stop()
         self.hydro.hydro.stop()
@@ -123,13 +130,14 @@ if __name__ == "__main__":
     # this is code for simulating the solo black hole
     sim = simulation(10**6|units.MSun)
 
-    mass_bh = 10**6|units.Msun
-    disk_mass = mass_bh*0.0001
-    disk_inner = 5|units.au
-    disk_outer = 100|units.au
+    #mass_bh = 10**6|units.Msun
+    #disk_mass = mass_bh*0.0010
+    #disk_inner = 25|units.au
+    #disk_outer = 400|units.au
     
-    sim.initial_setup_solo(mass_bh, disk_mass, disk_inner, disk_outer, 30000)
-    sim.propagate_simulation(0.1|units.yr, 1|units.day)
+   # sim.initial_setup_solo(mass_bh, disk_mass, disk_inner, disk_outer, 30000)
+   # sim.propagate_simulation(4|units.yr, 1|units.day)
+
 
     # this is code for simulating the encounter
     sim = simulation(10**6|units.MSun)
@@ -138,8 +146,8 @@ if __name__ == "__main__":
 
     masses_bh = np.array([10**6|units.MSun,10**5|units.MSun])
     masses_disks= masses_bh*0.0001
-    inner_gaps = [8|units.au,2|units.au]
-    outer_radii = [200|units.au,50|units.au]
+    inner_gaps = [20|units.au,2.5|units.au]
+    outer_radii = [200|units.au,25|units.au]
 
     sim.initial_setup(r_a,r_p,masses_bh,masses_disks,inner_gaps,outer_radii,30000,np.pi)
     sim.propagate_simulation(2|units.yr,1|units.day)

@@ -45,7 +45,7 @@ class grav():
         semi_major = (r_p + r_a) / 2
         eccentri = (r_a - r_p) / (r_a + r_p)
         
-        self.bodies = new_binary_from_orbital_elements(self.Mass_central_bh, mass_2bh, semi_major, eccentri, 210|units.deg)
+        self.bodies = new_binary_from_orbital_elements(self.Mass_central_bh, mass_2bh, semi_major, eccentri, 200|units.deg)
         self.bodies.name = ["Central black hole", "Incoming black hole"]
 
         # Calculate Schwarzschild radii based on their mass
@@ -81,6 +81,7 @@ class grav():
     
         gravity.particles.add_particles(self.bodies)
         self.channel_from_gravity = (gravity.particles.new_channel_to(self.bodies))
+        self.channel_to_gravity = (self.bodies.new_channel_to(gravity.particles))
         self.gravity = gravity
         self.time = 0 | units.yr
 

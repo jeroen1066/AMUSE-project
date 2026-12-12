@@ -26,7 +26,7 @@ class hydro_sim():
             disk_inner_radius: gap between the center and the start of the disk
             disk_outer_radius: furthest radial extent of the disk 
         """
-        density_power_exp=1.5
+        density_power_exp=0
         q_out = 1.
         self.bh_mass = bh_mass[0]
 
@@ -47,6 +47,7 @@ class hydro_sim():
             radius_min=1,
             radius_max=disk_outer_radius[0] /disk_inner_radius[0],
             q_out=q_out,
+            gamma=1.5,
             discfraction=disk_mass[0] / bh_mass[0],
         ).result
 
@@ -56,6 +57,7 @@ class hydro_sim():
             convert_nbody=converter2,
             densitypower=density_power_exp,
             radius_min=1,
+            gamma=1.5,
             radius_max=disk_outer_radius[1] /disk_inner_radius[1],
             q_out=q_out,
             discfraction=disk_mass[1] / bh_mass[1],
@@ -98,8 +100,8 @@ class hydro_sim():
             disk_inner_radius: gap between the center and the start of the disk
             disk_outer_radius: furthest radial extent of the disk 
         """
-        density_power_exp=1.5
-        q_out = 1.
+        density_power_exp=0.
+        q_out = 1
         self.bh_mass = bh_mass
 
         central_bh = bh_bodies
@@ -113,6 +115,7 @@ class hydro_sim():
             radius_min=1,
             radius_max=disk_outer_radius /disk_inner_radius,
             q_out=q_out,
+            gamma=1.5,
             discfraction=disk_mass / bh_mass,
         ).result
         
@@ -136,7 +139,7 @@ class hydro_sim():
         self.hydro = hydro(
             nbody_system.nbody_to_si(self.disk.mass.sum(), radius_max), number_of_workers=4,
         )#redirection="none")
-        self.epsilon_squared = (0.5 | units.au) ** 2
+        self.epsilon_squared = (0.1 | units.au) ** 2
         self.hydro.parameters.epsilon_squared = self.epsilon_squared
 
         self.hydro.gas_particles.add_particles(self.disk)
@@ -201,7 +204,7 @@ class hydro_sim():
 
     def check_toomre_stability(self,skip_creating_stars,bh_loc):
         adiabatic_index = 1.5
-        sound_speed = (adiabatic_index*self.disk.pressure/self.disk.density).sqrt()#|units.m/units.s
+        sound_speed = (adiabatic_index*self.disk.pressure/self.disk.rho).sqrt()#|units.m/units.s
         surface_density = self.disk.rho*2*self.disk.h_smooth
         radius = ((self.disk.x-bh_loc[0])**2+(self.disk.y-bh_loc[1])**2+(self.disk.z-bh_loc[2])**2).sqrt()
         keplerian_frequency = ((constants.G*self.bh_mass)/radius**3).sqrt()
@@ -210,12 +213,14 @@ class hydro_sim():
         stars_forming = self.disk[mask].copy()
 
         print("Lowest toomre parameter was:",np.min(toomre_stability))
-        print("Highest toomre parameter was:",np.max(toomre_stability))
+
         self.disk.remove_particles(stars_forming)
         if not skip_creating_stars:
             
             if len(stars_forming)>0:
                 print(len(stars_forming)," Stars formed this thousand years!")
+        else:
+            print((stars_forming.mass).sum())
 
         return stars_forming
         
@@ -223,15 +228,20 @@ class hydro_sim():
 
     def sink_particles(self,bodies):
         for i in range(len(bodies)):
-            particles = self.disk
-            sink_particle = bodies[i]
+            if i == 0 or i == 1:
+                continue
+            else:
+                particles = self.disk
+                sink_particle = bodies[i]
 
-            pos_rel = (particles.position - sink_particle.position)
-            len_rel = (pos_rel.x**2+pos_rel.y**2+pos_rel.y**2).sqrt()
-            mask = sink_particle.radius>len_rel
-            particles_to_sink = particles[mask]
-            bodies[i].mass += particles_to_sink.mass.sum()
-            self.disk.remove_particles(particles_to_sink)
+                pos_rel = (particles.position - sink_particle.position)
+                len_rel = (pos_rel.x**2+pos_rel.y**2+pos_rel.y**2).sqrt()
+                sink_particle_location = ((sink_particle.x-bodies[0].x)**2+(sink_particle.y-bodies[0].y)**2+(sink_particle.z-bodies[0].z)**2).sqrt()
+                sink_particle_radius = sink_particle_location**3*(sink_particle.mass/(3*bodies[0].mass)).sqrt()
+                mask = sink_particle.radius>len_rel
+                particles_to_sink = particles[mask]
+                bodies[i].mass += particles_to_sink.mass.sum()
+                self.disk.remove_particles(particles_to_sink)
         return bodies
 
     def get_jeans_mass(self):
@@ -241,7 +251,7 @@ class hydro_sim():
         return self.hydro.gas_particles.mass/(np.pi*sound_speed**3/(6*constants.G**(3/2)*self.hydro.gas_particles.density**(1/2)))
 
 
-    def plot_disks(self,filename,index,bodies):
+    def plot_disks(self,filename,index,bodies,time):
         # Get gas particle properties
         particles = self.disk
         x = particles.x.value_in(units.au)
@@ -269,13 +279,13 @@ class hydro_sim():
         cbar = fig.colorbar(plot)
         cbar.set_label("Log Gas density [Kg/m^3]")
 
-        ax.set_ylim([-150,150])
-        ax.set_xlim([-150,150])
+        ax.set_ylim([-500,500])
+        ax.set_xlim([-500,500])
 
         ax.set_xlabel("X (au)")
         ax.set_ylabel("Y (au)")
 
-        fig.suptitle("Gas density profile")
+        fig.suptitle(f"t = {time.value_in(units.day):.2f} days")
         name = filename + str(index).zfill(4) + ".jpg"
         fig.savefig(name)
         plt.close()
@@ -292,13 +302,13 @@ class hydro_sim():
         toomre = np.ones(len(particles))
 
         fig,ax = plt.subplots()
-        plot = ax.scatter(x, y, s=1, c=np.log10(toomre),cmap= "viridis",vmin=-2,vmax=6)
+        plot = ax.scatter(x, y, s=1, c=np.log10(toomre),cmap= "viridis",vmin=0,vmax=6)
         ax.scatter(x_dm, y_dm,color="r")
         cbar = fig.colorbar(plot)
         cbar.set_label(r"$\log_{10}(\mathrm{Toomre} \: Q)$")
 
-        ax.set_ylim([-250,250])
-        ax.set_xlim([-250,250])
+        ax.set_ylim([-500,500])
+        ax.set_xlim([-500,500])
 
         ax.set_xlabel("X (au)")
         ax.set_ylabel("Y (au)")
@@ -329,13 +339,13 @@ class hydro_sim():
         toomre = sound_speed*keplerian_frequency/(constants.pi*constants.G*surface_density)
 
         fig,ax = plt.subplots()
-        plot = ax.scatter(x, y, s=1, c=np.log10(toomre),cmap= "viridis",vmin=-2,vmax=6)
+        plot = ax.scatter(x, y, s=1, c=np.log10(toomre),cmap= "viridis",vmin=0,vmax=6)
         ax.scatter(x_dm, y_dm,color="r")
         cbar = fig.colorbar(plot)
         cbar.set_label(r"$\log_{10}(\mathrm{Toomre} \: Q)$")
 
-        ax.set_ylim([-250,250])
-        ax.set_xlim([-250,250])
+        ax.set_ylim([-500,500])
+        ax.set_xlim([-500,500])
 
         ax.set_xlabel("X (au)")
         ax.set_ylabel("Y (au)")
