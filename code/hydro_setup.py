@@ -237,7 +237,7 @@ class hydro_sim():
                 pos_rel = (particles.position - sink_particle.position)
                 len_rel = (pos_rel.x**2+pos_rel.y**2+pos_rel.z**2).sqrt()
                 sink_particle_location = ((sink_particle.x-bodies[0].x)**2+(sink_particle.y-bodies[0].y)**2+(sink_particle.z-bodies[0].z)**2).sqrt()
-                sink_particle_radius = sink_particle_location**3*(sink_particle.mass/(3*bodies[0].mass))**(1/3)
+                sink_particle_radius = sink_particle_location*(sink_particle.mass/(3*bodies[0].mass))**(1/3)
                 mask = sink_particle_radius>len_rel
                 particles_to_sink = particles[mask]
                 bodies[i].mass += particles_to_sink.mass.sum()
