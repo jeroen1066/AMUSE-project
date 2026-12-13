@@ -114,7 +114,7 @@ class simulation:
         final_disk_mass = (self.hydro.disk.mass).sum()
         print("Initial disk mass:         ",initial_disk_mass)
         print("Final disk mass:           ", final_disk_mass)
-        print("star formation efficiency: ", (initial_disk_mass-final_disk_mass)/final_disk_mass)
+        print("star formation efficiency: ", (initial_disk_mass-final_disk_mass)/initial_disk_mass)
 
         self.grav.gravity.stop()
         self.hydro.hydro.stop()
