@@ -51,38 +51,38 @@ class hydro_sim():
             discfraction=disk_mass[0] / bh_mass[0],
         ).result
 
-        converter2 = nbody_system.nbody_to_si(bh_mass[1], disk_inner_radius[1])
-        disk_2 = ProtoPlanetaryDisk(
-            round(n_particles*disk_mass[1]/disk_mass[0]),
-            convert_nbody=converter2,
-            densitypower=density_power_exp,
-            radius_min=1,
-            gamma=1.5,
-            radius_max=disk_outer_radius[1] /disk_inner_radius[1],
-            q_out=q_out,
-            discfraction=disk_mass[1] / bh_mass[1],
-        ).result
+        #converter2 = nbody_system.nbody_to_si(bh_mass[1], disk_inner_radius[1])
+        #disk_2 = ProtoPlanetaryDisk(
+        #    round(n_particles*disk_mass[1]/disk_mass[0]),
+        #    convert_nbody=converter2,
+        #    densitypower=density_power_exp,
+        #    radius_min=1,
+        #    gamma=1.5,
+        #    radius_max=disk_outer_radius[1] /disk_inner_radius[1],
+        #    q_out=q_out,
+        #    discfraction=disk_mass[1] / bh_mass[1],
+        #).result
 
-        x = disk_2.x.copy()
-        z = disk_2.z.copy()
+        #x = disk_2.x.copy()
+        #z = disk_2.z.copy()
 
-        vx = disk_2.vx.copy()
-        vz = disk_2.vz.copy()
+        #vx = disk_2.vx.copy()
+        #vz = disk_2.vz.copy()
 
-        disk_2.x = np.cos(inclination)*x-np.sin(inclination)*z
-        disk_2.z = np.sin(inclination)*x+np.cos(inclination)*z
+        #disk_2.x = np.cos(inclination)*x-np.sin(inclination)*z
+        #disk_2.z = np.sin(inclination)*x+np.cos(inclination)*z
 
-        disk_2.vx = np.cos(inclination)*vx-np.sin(inclination)*vz
-        disk_2.vz = np.sin(inclination)*vx+np.cos(inclination)*vz
+        #disk_2.vx = np.cos(inclination)*vx-np.sin(inclination)*vz
+        #disk_2.vz = np.sin(inclination)*vx+np.cos(inclination)*vz
 
-        disk_2.position += infalling_loc
-        disk_2.velocity += infalling_vel
+        #disk_2.position += infalling_loc
+        #disk_2.velocity += infalling_vel
         
 
         disk.position += central_loc
         disk.velocity += central_vel
         
-        disk.add_particles(disk_2)
+        #disk.add_particles(disk_2)
 
         self.disk = disk
 
@@ -237,7 +237,7 @@ class hydro_sim():
                 pos_rel = (particles.position - sink_particle.position)
                 len_rel = (pos_rel.x**2+pos_rel.y**2+pos_rel.y**2).sqrt()
                 sink_particle_location = ((sink_particle.x-bodies[0].x)**2+(sink_particle.y-bodies[0].y)**2+(sink_particle.z-bodies[0].z)**2).sqrt()
-                sink_particle_radius = sink_particle_location**3*(sink_particle.mass/(3*bodies[0].mass)).sqrt()
+                sink_particle_radius = sink_particle_location**3*(sink_particle.mass/(3*bodies[0].mass))**(1/3)
                 mask = sink_particle.radius>len_rel
                 particles_to_sink = particles[mask]
                 bodies[i].mass += particles_to_sink.mass.sum()

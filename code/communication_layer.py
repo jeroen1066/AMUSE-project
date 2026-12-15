@@ -115,6 +115,7 @@ class simulation:
         print("Initial disk mass:         ",initial_disk_mass)
         print("Final disk mass:           ", final_disk_mass)
         print("star formation efficiency: ", (initial_disk_mass-final_disk_mass)/final_disk_mass)
+        print(self.grav.bodies)
 
         self.grav.gravity.stop()
         self.hydro.hydro.stop()
@@ -145,9 +146,9 @@ if __name__ == "__main__":
     r_a = 10|units.pc
 
     masses_bh = np.array([10**6|units.MSun,10**5|units.MSun])
-    masses_disks= masses_bh*0.0001
+    masses_disks= [masses_bh[0]*0.0001,0|units.kg]
     inner_gaps = [20|units.au,2.5|units.au]
     outer_radii = [200|units.au,25|units.au]
 
     sim.initial_setup(r_a,r_p,masses_bh,masses_disks,inner_gaps,outer_radii,30000,np.pi)
-    sim.propagate_simulation(2|units.yr,1|units.day)
+    sim.propagate_simulation(10|units.yr,1|units.day)
