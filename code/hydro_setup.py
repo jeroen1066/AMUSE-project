@@ -222,7 +222,7 @@ class hydro_sim():
         else:
             print((stars_forming.mass).sum())
 
-        return stars_forming
+        return stars_forming, np.min(toomre_stability)
         
 
 
@@ -281,8 +281,8 @@ class hydro_sim():
         cbar = fig.colorbar(plot)
         cbar.set_label("Log Gas density [Kg/m^3]")
 
-        ax.set_ylim([-500,500])
-        ax.set_xlim([-500,500])
+        ax.set_ylim([-1000,1000])
+        ax.set_xlim([-1000,1000])
 
         ax.set_xlabel("X (au)")
         ax.set_ylabel("Y (au)")
@@ -309,8 +309,8 @@ class hydro_sim():
         cbar = fig.colorbar(plot)
         cbar.set_label(r"$\log_{10}(\mathrm{Toomre} \: Q)$")
 
-        ax.set_ylim([-500,500])
-        ax.set_xlim([-500,500])
+        ax.set_ylim([-1000,1000])
+        ax.set_xlim([-1000,1000])
 
         ax.set_xlabel("X (au)")
         ax.set_ylabel("Y (au)")
@@ -346,8 +346,8 @@ class hydro_sim():
         cbar = fig.colorbar(plot)
         cbar.set_label(r"$\log_{10}(\mathrm{Toomre} \: Q)$")
 
-        ax.set_ylim([-500,500])
-        ax.set_xlim([-500,500])
+        ax.set_ylim([-1000,1000])
+        ax.set_xlim([-1000,1000])
 
         ax.set_xlabel("X (au)")
         ax.set_ylabel("Y (au)")

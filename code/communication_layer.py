@@ -5,6 +5,7 @@ from amuse.community.phantom import Phantom
 from amuse.community.fi import Fi
 from amuse.units import units
 import numpy as np
+import matplotlib.pyplot as plt
 """
 This file handles the integration of the gravity simulation and the hydro simulation. It is where the check for star formation is done, 
 and the simulation is managed. This is also the layer the main program will interact with directly. 
@@ -82,6 +83,9 @@ class simulation:
         index = 0
         firstrun = True
 
+        toomres = []
+        times = []
+
         # if you do not want to plot day0 with manual colour then comment these two lines below out:
         self.hydro.plot_disks_toomre_day0(filename_toomre, index, self.grav.bodies, t)
         index += 1
@@ -93,7 +97,7 @@ class simulation:
             self.update_particles_to_disks.copy()
             bh = self.grav.bodies[np.argmax(self.grav.bodies.mass)]
             bh_loc = bh.position
-            new_stars = self.hydro.check_toomre_stability(firstrun,bh_loc)
+            new_stars,lowest_toomre = self.hydro.check_toomre_stability(firstrun,bh_loc)
             if len(new_stars)>0 and not firstrun:
                 print("new stars were born this timestep!")
                 self.grav.bodies.add_particles(new_stars)
@@ -111,11 +115,21 @@ class simulation:
                 initial_disk_mass = (self.hydro.disk.mass).sum()
                 print("Initial mass: ",initial_disk_mass)
             firstrun = False
+            toomres.append(lowest_toomre)
+            times.append(t)
+        
         final_disk_mass = (self.hydro.disk.mass).sum()
         print("Initial disk mass:         ",initial_disk_mass)
         print("Final disk mass:           ", final_disk_mass)
         print("star formation efficiency: ", (initial_disk_mass-final_disk_mass)/initial_disk_mass)
         print(self.grav.bodies)
+
+        plt.plot(times,toomres)
+        plt.xlabel("Time [Days]")
+        plt.ylabel("Lowest toomre value")
+        plt.yscale("log")
+        plt.grid()
+        plt.savefig("toomre_values.jpg")
 
         self.grav.gravity.stop()
         self.hydro.hydro.stop()
