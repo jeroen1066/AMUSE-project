@@ -6,6 +6,7 @@ from amuse.community.fi import Fi
 from amuse.units import units
 import numpy as np
 import matplotlib.pyplot as plt
+import tracemalloc as tm
 """
 This file handles the integration of the gravity simulation and the hydro simulation. It is where the check for star formation is done, 
 and the simulation is managed. This is also the layer the main program will interact with directly. 
@@ -89,7 +90,8 @@ class simulation:
         # if you do not want to plot day0 with manual colour then comment these two lines below out:
         self.hydro.plot_disks_toomre_day0(filename_toomre, index, self.grav.bodies, t)
         index += 1
-
+        #tm.start()
+        #old_snapshot = tm.take_snapshot()
         while t < t_end:
             t+= timestep
             self.hydro.propagate_hydro(timestep)
@@ -116,20 +118,29 @@ class simulation:
                 print("Initial mass: ",initial_disk_mass)
             firstrun = False
             toomres.append(lowest_toomre)
-            times.append(t)
+            times.append(t.value_in(units.day))
         
-        final_disk_mass = (self.hydro.disk.mass).sum()
-        print("Initial disk mass:         ",initial_disk_mass)
-        print("Final disk mass:           ", final_disk_mass)
-        print("star formation efficiency: ", (initial_disk_mass-final_disk_mass)/initial_disk_mass)
-        print(self.grav.bodies)
+            final_disk_mass = (self.hydro.disk.mass).sum()
+            print("Initial disk mass:         ",initial_disk_mass)
+            print("Final disk mass:           ", final_disk_mass)
+            print("star formation efficiency: ", (initial_disk_mass-final_disk_mass)/initial_disk_mass)
+            print(self.grav.bodies)
+            #snapshot = tm.take_snapshot()
+            #top_stats = snapshot.compare_to(old_snapshot,'lineno')
 
-        plt.plot(times,toomres)
-        plt.xlabel("Time [Days]")
-        plt.ylabel("Lowest toomre value")
-        plt.yscale("log")
-        plt.grid()
-        plt.savefig("toomre_values.jpg")
+            #for stat in top_stats[:10]:
+            #    print(stat)
+
+            #old_snapshot = snapshot
+            
+            fig, ax = plt.subplots()
+            ax.plot(times,toomres)
+            ax.set_xlabel("Time [Days]")
+            ax.set_ylabel("Lowest toomre value")
+            ax.set_yscale("log")
+            ax.grid()
+            fig.savefig("toomre_values.jpg")
+            plt.close(fig)
 
         self.grav.gravity.stop()
         self.hydro.hydro.stop()

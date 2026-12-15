@@ -281,8 +281,8 @@ class hydro_sim():
         cbar = fig.colorbar(plot)
         cbar.set_label("Log Gas density [Kg/m^3]")
 
-        ax.set_ylim([-1000,1000])
-        ax.set_xlim([-1000,1000])
+        ax.set_ylim([-2000,2000])
+        ax.set_xlim([-3000,1000])
 
         ax.set_xlabel("X (au)")
         ax.set_ylabel("Y (au)")
@@ -290,7 +290,9 @@ class hydro_sim():
         fig.suptitle(f"t = {time.value_in(units.day):.2f} days")
         name = filename + str(index).zfill(4) + ".jpg"
         fig.savefig(name)
-        plt.close()
+        fig.clear()
+        plt.close(fig)
+        
 
     def plot_disks_toomre_day0(self,filename,index,bodies,time):
         # Get gas particle properties
@@ -309,8 +311,8 @@ class hydro_sim():
         cbar = fig.colorbar(plot)
         cbar.set_label(r"$\log_{10}(\mathrm{Toomre} \: Q)$")
 
-        ax.set_ylim([-1000,1000])
-        ax.set_xlim([-1000,1000])
+        ax.set_ylim([-2000,2000])
+        ax.set_xlim([-3000,1000])
 
         ax.set_xlabel("X (au)")
         ax.set_ylabel("Y (au)")
@@ -318,7 +320,8 @@ class hydro_sim():
         fig.suptitle(f"t = {time.value_in(units.day):.2f} days")
         name = filename + str(index).zfill(4) + ".jpg"
         fig.savefig(name)
-        plt.close()
+        fig.clear()
+        plt.close(fig)
 
 
     def plot_disks_toomre(self,filename,index,bodies,time):
@@ -346,8 +349,8 @@ class hydro_sim():
         cbar = fig.colorbar(plot)
         cbar.set_label(r"$\log_{10}(\mathrm{Toomre} \: Q)$")
 
-        ax.set_ylim([-1000,1000])
-        ax.set_xlim([-1000,1000])
+        ax.set_ylim([-2000,2000])
+        ax.set_xlim([-3000,1000])
 
         ax.set_xlabel("X (au)")
         ax.set_ylabel("Y (au)")
@@ -355,7 +358,10 @@ class hydro_sim():
         fig.suptitle(f"t = {time.value_in(units.day):.2f} days")
         name = filename + str(index).zfill(4) + ".jpg"
         fig.savefig(name)
-        plt.close()
+        cbar
+        fig.clear()
+        plt.close(fig)
+        
 
 if __name__ == "__main__":
     """
